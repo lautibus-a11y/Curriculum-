@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucas Ferrero | Diseñador Web & UI/UX</title>
+
+    <!-- Fuentes: Satoshi & Inter -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Poppins:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Iconos y Librerías -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --bg-pastel: #fdf8f5;
+            --accent-pink: #fce4ec;
+            --accent-beige: #f5f5dc;
+            --text-dark: #2d2d2d;
+            --glass: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --primary-gradient: linear-gradient(135deg, #fce4ec 0%, #f5f5dc 100%);
+        }
+
+        .dark-mode {
+            --bg-pastel: #1a1a1a;
+            --accent-pink: #2d2024;
+            --accent-beige: #2d2d25;
+            --text-dark: #f5f5f5;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-pastel);
+            color: var(--text-dark);
+            transition: background-color 0.5s ease, color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        /* Cursor Custom */
+        #custom-cursor {
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 105, 180, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            padding: 1.5rem 5%;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+        }
+
+        /* Lottie Containers */
+        .lottie-container {
+            width: 100%;
+            height: 100%;
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        /* Flipbox 3D */
+        .flip-card {
+            perspective: 1000px;
+            height: 180px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front,
+        .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 24px;
+            padding: 20px;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+            background: var(--accent-pink);
+            color: #880e4f;
+        }
+
+        /* Project Cards */
+        .project-card {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 400px;
+        }
+
+        .project-card:hover {
+            transform: scale(1.02);
+        }
+
+        .project-image-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            height: 100%;
+        }
+
+        .project-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease, filter 0.5s ease;
+        }
+
+        .project-card:hover .project-image {
+            transform: scale(1.1);
+            filter: blur(4px) brightness(0.7);
+        }
+
+        .project-info {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            padding: 2rem;
+            transition: bottom 0.5s ease;
+            z-index: 20;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+        }
+
+        .project-card:hover .project-info {
+            bottom: 0;
+        }
+
+        .glow-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 182, 193, 0.4) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .project-card:hover .glow-effect {
+            opacity: 1;
+        }
+
+        /* Progress Bars */
+        .skill-bar-inner {
+            width: 0;
+            transition: width 1.5s ease-out;
+        }
+
+        /* Animaciones */
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: #ff69b4;
+            z-index: 101;
+            width: 0%;
+        }
+
+        .btn-premium {
+            padding: 12px 30px;
+            border-radius: 50px;
+            background: var(--text-dark);
+            color: var(--bg-pastel);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .btn-premium:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-pastel);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="scroll-progress"></div>
+    <div id="custom-cursor"></div>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="text-center">
+            <div id="lottie-loader" style="width: 150px; height: 150px;"></div>
+            <p class="mt-4 font-bold tracking-widest uppercase text-xs opacity-50">Iniciando Portfolio...</p>
+        </div>
+    </div>
+
+    <!-- UI Controls -->
+    <div class="fixed bottom-8 right-8 z-[100] flex flex-col gap-4">
+        <button id="theme-toggle"
+            class="glass-card w-12 h-12 flex items-center justify-center hover:scale-110 transition-transform">🌓</button>
+        <button id="audio-toggle"
+            class="glass-card w-12 h-12 flex items-center justify-center hover:scale-110 transition-transform">🔇</button>
+    </div>
+
+    <!-- Navbar -->
+    <nav id="navbar" class="flex justify-between items-center">
+        <div class="font-bold text-2xl tracking-tighter">LF<span class="text-pink-400">.</span></div>
+        <div class="hidden md:flex gap-8 font-medium">
+            <a href="#hero" class="hover:text-pink-500 transition-colors">Inicio</a>
+            <a href="#perfil" class="hover:text-pink-500 transition-colors">Perfil</a>
+            <a href="#habilidades" class="hover:text-pink-500 transition-colors">Skills</a>
+            <a href="#proyectos" class="hover:text-pink-500 transition-colors">Proyectos</a>
+            <a href="#contacto" class="hover:text-pink-500 transition-colors">Contacto</a>
+        </div>
+        <div class="flex gap-4">
+            <a href="#contacto" class="btn-premium text-sm">Contratar</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="min-h-screen flex flex-col md:flex-row items-center px-[8%] pt-24 overflow-hidden" id="hero">
+        <div class="w-full md:w-1/2 hero-text relative z-20">
+            <div
+                class="inline-block px-4 py-1 rounded-full bg-pink-100 text-pink-600 text-[10px] font-bold mb-6 tracking-widest uppercase">
+                Product Designer & Dev
+            </div>
+            <h1 class="text-6xl md:text-8xl font-bold leading-tight mb-4">Lucas<br><span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-orange-400">Ferrero</span>
+            </h1>
+            <p class="text-xl md:text-2xl font-light mb-8 opacity-70">Diseñador Web / UI UX</p>
+
+            <div class="glass-card p-6 mb-8 max-w-sm">
+                <div class="grid grid-cols-2 gap-4 text-[11px] uppercase tracking-wider font-semibold opacity-60">
+                    <div>DNI: 38.456.789</div>
+                    <div>Origen: Argentina</div>
+                    <div>Estado: Soltero</div>
+                    <div>Base: Buenos Aires</div>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <a href="#proyectos" class="btn-premium">Ver Proyectos</a>
+                <a href="#contacto"
+                    class="px-8 py-3 rounded-full border border-pink-200 hover:bg-white transition-all font-semibold">Contacto</a>
+            </div>
+        </div>
+
+        <div class="w-full md:w-1/2 relative">
+            <div id="lottie-hero" class="lottie-container"></div>
+            <div class="absolute top-10 right-0 glass-card p-3 text-xs font-bold floating shadow-xl z-30">✨ UX Strategy
+            </div>
+            <div class="absolute bottom-10 left-0 glass-card p-3 text-xs font-bold floating shadow-xl z-30"
+                style="animation-delay: 2s">🚀 High Performance</div>
+        </div>
+    </section>
+
+    <!-- Perfil -->
+    <section class="py-24 px-[8%]" id="perfil">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-bold mb-10 opacity-30 uppercase tracking-[0.2em]">Abstract</h2>
+            <p class="text-2xl md:text-4xl leading-tight font-light mb-16">
+                Diseñador web creativo con más de <span class="text-pink-500 font-bold">4 años de experiencia</span>.
+                Especializado en diseño UI/UX, desarrollo front-end y optimización de experiencias digitales.
+            </p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                <div class="glass-card p-8 group hover:bg-pink-50 transition-colors">
+                    <span class="text-4xl font-bold block mb-2 counter" data-target="4">0</span>
+                    <span class="text-[10px] font-bold uppercase opacity-50">Años de Exp.</span>
+                </div>
+                <div class="glass-card p-8 group hover:bg-pink-50 transition-colors">
+                    <span class="text-4xl font-bold block mb-2 counter" data-target="52">0</span>
+                    <span class="text-[10px] font-bold uppercase opacity-50">Proyectos OK</span>
+                </div>
+                <div class="glass-card p-8 group hover:bg-pink-50 transition-colors col-span-2 md:col-span-1">
+                    <span class="text-4xl font-bold block mb-2 counter" data-target="100">0</span>
+                    <span class="text-[10px] font-bold uppercase opacity-50">Satisfacción %</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Habilidades -->
+    <section class="py-24 px-[8%] bg-white/40" id="habilidades">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div class="order-2 lg:order-1">
+                <h2 class="text-4xl font-bold mb-12">Tech Stack</h2>
+                <div class="space-y-8">
+                    <div class="skill-row">
+                        <div class="flex justify-between mb-2 text-sm font-bold"><span>HTML / CSS</span>
+                            <span>95%</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
+                            <div class="skill-bar-inner h-full bg-pink-400" data-width="95%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-row">
+                        <div class="flex justify-between mb-2 text-sm font-bold"><span>CSS (TAILWIND/SASS)</span>
+                            <span>90%</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
+                            <div class="skill-bar-inner h-full bg-pink-500" data-width="90%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-row">
+                        <div class="flex justify-between mb-2 text-sm font-bold"><span>JAVASCRIPT</span>
+                            <span>85%</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
+                            <div class="skill-bar-inner h-full bg-orange-400" data-width="85%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front glass-card text-xs font-bold uppercase">Comunicación</div>
+                            <div class="flip-card-back text-[10px] font-semibold">Detalle: Claridad y empatía en cada
+                                etapa.</div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front glass-card text-xs font-bold uppercase">Trabajo equipo</div>
+                            <div class="flip-card-back text-[10px] font-semibold">Detalle: Sinergia total con
+                                desarrolladores.</div>
+                        </div>
+                    </div>
+                    <div class="flip-card">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front glass-card text-xs font-bold uppercase">Creatividad</div>
+                            <div class="flip-card-back text-[10px] font-semibold">Detalle: Innovación visual en cada
+                                pixel.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-1 lg:order-2 h-[450px] relative">
+                <div id="lottie-skills" class="lottie-container"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Proyectos Destacados -->
+    <section class="py-24 px-[8%]" id="proyectos">
+        <h2 class="text-4xl font-bold mb-4 text-center">Proyectos Destacados</h2>
+        <p class="text-center opacity-50 mb-16">Selección de trabajos recientes con enfoque premium</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <!-- Proyecto 1: Green Power -->
+            <div class="project-card glass-card p-4 group">
+                <div class="glow-effect"></div>
+                <div class="project-image-wrapper">
+                    <img src="green-power.png" alt="Green Power" class="project-image">
+                    <div class="project-info text-white">
+                        <h3 class="text-2xl font-bold mb-2">Green Power</h3>
+                        <p class="text-sm opacity-80 mb-4">Soluciones de energía renovable con interfaz corporativa de
+                            alto impacto.</p>
+                        <button
+                            class="px-6 py-2 bg-white text-black rounded-full text-xs font-bold uppercase tracking-widest">Ver
+                            Proyecto</button>
+                    </div>
+                </div>
+                <div class="mt-6 px-2 flex justify-between items-center transition-opacity">
+                    <div>
+                        <h3 class="font-bold text-lg">Green Power</h3>
+                        <p class="text-xs opacity-50 uppercase tracking-widest">Renewable Energy / UI UX</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full border border-pink-200 flex items-center justify-center">→</div>
+                </div>
+            </div>
+
+            <!-- Proyecto 2: Horizon Courts -->
+            <div class="project-card glass-card p-4 group">
+                <div class="glow-effect"></div>
+                <div class="project-image-wrapper">
+                    <img src="horizon-courts.png" alt="Horizon Courts" class="project-image">
+                    <div class="project-info text-white">
+                        <h3 class="text-2xl font-bold mb-2">Horizon Courts</h3>
+                        <p class="text-sm opacity-80 mb-4">Sistema de gestión deportiva moderno para reservas y
+                            membresías.</p>
+                        <button
+                            class="px-6 py-2 bg-white text-black rounded-full text-xs font-bold uppercase tracking-widest">Ver
+                            Proyecto</button>
+                    </div>
+                </div>
+                <div class="mt-6 px-2 flex justify-between items-center transition-opacity">
+                    <div>
+                        <h3 class="font-bold text-lg">Horizon Courts</h3>
+                        <p class="text-xs opacity-50 uppercase tracking-widest">Sports Tech / Design</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full border border-pink-200 flex items-center justify-center">→</div>
+                </div>
+            </div>
+
+            <!-- Proyecto 3: La Maison -->
+            <div class="project-card glass-card p-4 group">
+                <div class="glow-effect"></div>
+                <div class="project-image-wrapper">
+                    <img src="la-maison.png" alt="La Maison" class="project-image">
+                    <div class="project-info text-white">
+                        <h3 class="text-2xl font-bold mb-2">La Maison</h3>
+                        <p class="text-sm opacity-80 mb-4">Portal inmobiliario de lujo con filtros dinámicos y estética
+                            minimalista.</p>
+                        <button
+                            class="px-6 py-2 bg-white text-black rounded-full text-xs font-bold uppercase tracking-widest">Ver
+                            Proyecto</button>
+                    </div>
+                </div>
+                <div class="mt-6 px-2 flex justify-between items-center transition-opacity">
+                    <div>
+                        <h3 class="font-bold text-lg">La Maison</h3>
+                        <p class="text-xs opacity-50 uppercase tracking-widest">Real Estate / Luxury</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full border border-pink-200 flex items-center justify-center">→</div>
+                </div>
+            </div>
+
+            <!-- Proyecto 4: Portfolio Personal -->
+            <div class="project-card glass-card p-4 group">
+                <div class="glow-effect"></div>
+                <div class="project-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1545235617-9465d2a55698?auto=format&fit=crop&q=80&w=800"
+                        alt="Portfolio" class="project-image">
+                    <div class="project-info text-white">
+                        <h3 class="text-2xl font-bold mb-2">Diseño Inmersivo</h3>
+                        <p class="text-sm opacity-80 mb-4">Exploración de micro-interacciones y diseño de experiencia de
+                            usuario avanzada.</p>
+                        <button
+                            class="px-6 py-2 bg-white text-black rounded-full text-xs font-bold uppercase tracking-widest">Ver
+                            Proyecto</button>
+                    </div>
+                </div>
+                <div class="mt-6 px-2 flex justify-between items-center transition-opacity">
+                    <div>
+                        <h3 class="font-bold text-lg">Personal Brand</h3>
+                        <p class="text-xs opacity-50 uppercase tracking-widest">Experimental / Web</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full border border-pink-200 flex items-center justify-center">→</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Contacto -->
+    <footer class="py-20 px-[8%] bg-zinc-900 text-white rounded-t-[40px]" id="contacto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+            <div>
+                <h2 class="text-4xl font-bold mb-6 text-pink-400">¿Iniciamos algo?</h2>
+                <div class="space-y-4 text-sm opacity-80 mb-10">
+                    <p>📧 lucasferrero.dev@gmail.com</p>
+                    <p>📱 +54 9 11 4567 8901</p>
+                    <p>🌐 www.lucasferrero.dev</p>
+                    <p>🔗 linkedin.com/in/lucasferrero</p>
+                </div>
+                <div class="p-6 border border-white/10 rounded-2xl bg-white/5">
+                    <p class="text-xs italic opacity-60">"Referencia: Diseñador senior — Agencia Pixel Studio
+                        (2022-Actualidad)"</p>
+                </div>
+            </div>
+            <div class="glass-card bg-white/5 border-white/10 p-8">
+                <form class="space-y-4">
+                    <input type="text" placeholder="Nombre"
+                        class="w-full bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:border-pink-400 text-white">
+                    <input type="email" placeholder="Email"
+                        class="w-full bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:border-pink-400 text-white">
+                    <textarea placeholder="Tu mensaje..."
+                        class="w-full bg-white/5 border border-white/10 rounded-xl p-3 h-32 outline-none focus:border-pink-400 text-white"></textarea>
+                    <button
+                        class="w-full py-3 bg-pink-500 rounded-xl font-bold hover:bg-pink-600 transition-colors">Enviar
+                        Propuesta</button>
+                </form>
+            </div>
+        </div>
+        <div class="mt-20 pt-8 border-t border-white/5 text-center text-[10px] opacity-40 tracking-widest uppercase">
+            © 2026 Lucas Ferrero — Todos los derechos reservados
+        </div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- CARGA DE LOTTIE ---
+        lottie.loadAnimation({
+            container: document.getElementById('lottie-loader'),
+            renderer: 'svg', loop: true, autoplay: true,
+            path: 'https://assets2.lottiefiles.com/packages/lf20_p8bfn5to.json'
+        });
+
+        const animHero = lottie.loadAnimation({
+            container: document.getElementById('lottie-hero'),
+            renderer: 'svg', loop: true, autoplay: true,
+            path: 'https://assets9.lottiefiles.com/packages/lf20_96bovdur.json'
+        });
+
+        lottie.loadAnimation({
+            container: document.getElementById('lottie-skills'),
+            renderer: 'svg', loop: true, autoplay: true,
+            path: 'https://assets1.lottiefiles.com/packages/lf20_m6cu96.json'
+        });
+
+        // --- CURSOR ---
+        const cursor = document.getElementById('custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+
+        // --- PRELOADER ---
+        window.addEventListener('load', () => {
+            gsap.to('#loader', {
+                opacity: 0, duration: 1, onComplete: () => {
+                    document.getElementById('loader').style.display = 'none';
+                    initGSAP();
+                }
+            });
+        });
+
+        // --- GSAP & INTERACCIONES ---
+        function initGSAP() {
+            gsap.from('.hero-text > *', { y: 30, opacity: 0, stagger: 0.2, duration: 1, ease: 'power3.out' });
+
+            document.querySelectorAll('.skill-bar-inner').forEach(bar => {
+                gsap.to(bar, {
+                    width: bar.dataset.width,
+                    scrollTrigger: { trigger: bar, start: "top 90%" }
+                });
+            });
+
+            document.querySelectorAll('.counter').forEach(count => {
+                const val = parseInt(count.dataset.target);
+                gsap.to(count, {
+                    innerText: val, duration: 2, snap: { innerText: 1 },
+                    scrollTrigger: { trigger: count, start: "top 90%" }
+                });
+            });
+
+            // Animación Proyectos
+            gsap.fromTo('.project-card',
+                { y: 50, opacity: 0 },
+                {
+                    y: 0, opacity: 1, stagger: 0.3, duration: 1,
+                    scrollTrigger: { trigger: '#proyectos', start: "top 70%", once: true }
+                }
+            );
+        }
+
+        // --- GLOW EFFECT CARDS ---
+        document.querySelectorAll('.project-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--x', `${x}px`);
+                card.style.setProperty('--y', `${y}px`);
+            });
+        });
+
+        // --- SCROLL PROGRESS & NAV ---
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scroll-progress').style.width = scrolled + "%";
+
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 100) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+        });
+
+        let audio = false;
+        document.getElementById('audio-toggle').addEventListener('click', function () {
+            audio = !audio;
+            this.innerHTML = audio ? '🔊' : '🔇';
+        });
+
+        // Hero Interactivo
+        document.getElementById('hero').addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            animHero.goToAndStop(x * animHero.totalFrames, true);
+        });
+        document.getElementById('hero').addEventListener('mouseleave', () => {
+            animHero.play();
+        });
+    </script>
+</body>
+
+</html>
